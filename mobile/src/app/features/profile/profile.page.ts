@@ -1,5 +1,5 @@
-import { Component, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
+
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import {
@@ -11,7 +11,7 @@ import {
   IonToolbar,
   RefresherCustomEvent,
   IonButtons,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { ProfileDetailComponent } from '@features/profile/components/profile-detail/profile-detail.component';
 import { NotificationButtonComponent } from '@shared/components/notification-button/notification-button.component';
 import { AuthService } from '@core/services/auth.service';
@@ -23,6 +23,7 @@ import { UiService } from '@core/services/ui.service';
   templateUrl: './profile.page.html',
   styleUrls: ['./profile.page.css'],
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     IonContent,
     IonHeader,
@@ -31,7 +32,6 @@ import { UiService } from '@core/services/ui.service';
     IonRefresher,
     IonRefresherContent,
     IonButtons,
-    CommonModule,
     FormsModule,
     RouterModule,
     ProfileDetailComponent,

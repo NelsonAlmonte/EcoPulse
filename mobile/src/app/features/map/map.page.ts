@@ -1,5 +1,5 @@
-import { Component, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
+
 import { FormsModule } from '@angular/forms';
 import {
   IonContent,
@@ -10,30 +10,30 @@ import {
   IonTitle,
   IonButtons,
   IonActionSheet,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { MapViewComponent } from '@features/map/components/map-view/map-view.component';
 import { IssueService } from '@core/services/issue.service';
 import { DynamicIssuesModalComponent } from '@features/map/components/dynamic-issues-modal/dynamic-issues-modal.component';
 import { StatusFilterComponent } from '@features/report/components/status-filter/status-filter.component';
 import { OverlayEventDetail } from '@ionic/core';
 import {
-  ArrowUpDown,
-  ChevronUpIcon,
-  LucideAngularModule,
-} from 'lucide-angular';
+  LucideArrowUpDown,
+  LucideChevronUp,
+  LucideDynamicIcon,
+} from '@lucide/angular';
 
 @Component({
   selector: 'app-map',
   templateUrl: './map.page.html',
   styleUrls: ['./map.page.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     IonContent,
     IonRippleEffect,
-    CommonModule,
     FormsModule,
     MapViewComponent,
     StatusFilterComponent,
-    LucideAngularModule,
+    LucideDynamicIcon,
     IonHeader,
     IonToolbar,
     IonTitle,
@@ -71,8 +71,8 @@ export class MapPage {
     },
   ];
   orderBy = 'createdAt:desc';
-  chevronUpIcon = ChevronUpIcon;
-  orderIcon = ArrowUpDown;
+  chevronUpIcon = LucideChevronUp;
+  orderIcon = LucideArrowUpDown;
 
   async openDynamicIssuesModal(): Promise<void> {
     const modal = await this.modalController.create({
@@ -82,6 +82,7 @@ export class MapPage {
       backdropDismiss: false,
       backdropBreakpoint: 0.75,
       expandToScroll: true,
+      handleBehavior: 'none',
     });
 
     modal.present();

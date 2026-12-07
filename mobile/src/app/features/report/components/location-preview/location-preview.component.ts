@@ -5,12 +5,13 @@ import {
   inject,
   OnInit,
   ViewChild,
+  ChangeDetectionStrategy,
 } from '@angular/core';
-import { IonRippleEffect } from '@ionic/angular/standalone';
+import { IonRippleEffect } from '@ionic/angular';
 import { importLibrary } from '@googlemaps/js-api-loader';
 import { MapService } from '@core/services/map.service';
 import { UiService } from '@core/services/ui.service';
-import { LucideAngularModule, MapPinOff } from 'lucide-angular';
+import { LucideMapPinOff } from '@lucide/angular';
 import { AlertComponent } from '@shared/components/alert/alert.component';
 import { LocationService } from '@core/services/location.service';
 
@@ -18,7 +19,8 @@ import { LocationService } from '@core/services/location.service';
   selector: 'app-location-preview',
   templateUrl: './location-preview.component.html',
   styleUrls: ['./location-preview.component.css'],
-  imports: [IonRippleEffect, LucideAngularModule, AlertComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [IonRippleEffect, AlertComponent],
 })
 export class LocationPreviewComponent implements AfterViewInit, OnInit {
   @ViewChild('map') mapRef!: ElementRef<Element>;
@@ -26,7 +28,7 @@ export class LocationPreviewComponent implements AfterViewInit, OnInit {
   uiService = inject(UiService);
   locationService = inject(LocationService);
   map!: google.maps.Map;
-  emptyIcon = MapPinOff;
+  emptyIcon = LucideMapPinOff;
 
   async ngOnInit(): Promise<void> {
     await this.locationService.initialize();

@@ -1,4 +1,9 @@
-import { Component, inject, OnInit } from '@angular/core';
+import {
+  Component,
+  inject,
+  OnInit,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
 import { Browser } from '@capacitor/browser';
@@ -15,7 +20,7 @@ import {
   IonRippleEffect,
   LoadingController,
   ToastController,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { AuthService } from '@core/services/auth.service';
 import { environment } from 'src/environments/environment';
 import { UiService } from '@core/services/ui.service';
@@ -26,6 +31,7 @@ import { UserService } from '@core/services/user.service';
   selector: 'app-login',
   templateUrl: './login.page.html',
   styleUrls: ['./login.page.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     IonContent,
     IonInput,

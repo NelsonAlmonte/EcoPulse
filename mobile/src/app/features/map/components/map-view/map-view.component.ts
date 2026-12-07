@@ -11,6 +11,7 @@ import {
   Renderer2,
   signal,
   ViewChild,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { Geolocation } from '@capacitor/geolocation';
 import { Issue } from '@shared/models/issue.model';
@@ -19,7 +20,7 @@ import {
   IonRippleEffect,
   ModalController,
   ToastController,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { IssueDetailComponent } from '@features/report/components/issue-detail/issue-detail.component';
 import { IssueMarkerComponent } from '@features/map/components/issue-marker/issue-marker.component';
 import { IssueService } from '@core/services/issue.service';
@@ -31,12 +32,13 @@ import { LocationService } from '@core/services/location.service';
 import { Bounds } from '@shared/models/user.model';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AlertComponent } from '@shared/components/alert/alert.component';
-import { MapPinOff } from 'lucide-angular';
+import { LucideMapPinOff } from '@lucide/angular';
 
 @Component({
   selector: 'app-map-view',
   templateUrl: './map-view.component.html',
   styleUrls: ['./map-view.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [IonProgressBar, IonRippleEffect, AlertComponent],
 })
 export class MapViewComponent implements AfterViewInit, OnInit {
@@ -56,7 +58,7 @@ export class MapViewComponent implements AfterViewInit, OnInit {
   map!: google.maps.Map;
   markers = new Map<google.maps.marker.AdvancedMarkerElement, Issue>();
   isLoading = signal(false);
-  emptyIcon = MapPinOff;
+  emptyIcon = LucideMapPinOff;
 
   constructor() {
     effect(() => {
@@ -225,6 +227,7 @@ export class MapViewComponent implements AfterViewInit, OnInit {
       },
       backdropDismiss: true,
       focusTrap: false,
+      handleBehavior: 'none',
     });
 
     await modal.present();

@@ -1,38 +1,39 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthService } from '@core/services/auth.service';
 import { OfflineService } from '@core/services/offline.service';
 import { UserService } from '@core/services/user.service';
-import { IonRippleEffect, IonBadge } from '@ionic/angular/standalone';
+import { IonRippleEffect, IonBadge } from '@ionic/angular';
 import {
-  ArchiveIcon,
-  CircleUserIcon,
-  FileSearchIcon,
-  KeyRoundIcon,
-  LogOutIcon,
-  LucideAngularModule,
-  StarIcon,
-  UserCogIcon,
-} from 'lucide-angular';
+  LucideArchive,
+  LucideCircleUser,
+  LucideFileSearch,
+  LucideKeyRound,
+  LucideLogOut,
+  LucideDynamicIcon,
+  LucideStar,
+  LucideUserCog,
+} from '@lucide/angular';
 
 @Component({
   selector: 'app-profile-options',
   templateUrl: './profile-options.component.html',
   styleUrls: ['./profile-options.component.css'],
-  imports: [IonRippleEffect, LucideAngularModule, IonBadge],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [IonRippleEffect, LucideDynamicIcon, IonBadge],
 })
 export class ProfileOptionsComponent {
   router = inject(Router);
   authService = inject(AuthService);
   userService = inject(UserService);
   offlineService = inject(OfflineService);
-  userIcon = CircleUserIcon;
-  editProfileIcon = UserCogIcon;
-  issuesIcon = FileSearchIcon;
-  highlightedIcon = StarIcon;
-  changePasswordIcon = KeyRoundIcon;
-  logoutIcon = LogOutIcon;
-  savedIssuesIcon = ArchiveIcon;
+  userIcon = LucideCircleUser;
+  editProfileIcon = LucideUserCog;
+  issuesIcon = LucideFileSearch;
+  highlightedIcon = LucideStar;
+  changePasswordIcon = LucideKeyRound;
+  logoutIcon = LucideLogOut;
+  savedIssuesIcon = LucideArchive;
 
   navigate(route: string): void {
     this.router.navigate([route]);

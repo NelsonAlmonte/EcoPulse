@@ -1,4 +1,9 @@
-import { Component, inject, OnInit } from '@angular/core';
+import {
+  Component,
+  inject,
+  OnInit,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   FormBuilder,
@@ -18,22 +23,23 @@ import {
   IonTitle,
   IonToolbar,
   ToastController,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { UpdateUserDto } from '@shared/dto/user.dto';
 import { AuthService } from '@core/services/auth.service';
 import { UserService } from '@core/services/user.service';
 import { UiService } from '@core/services/ui.service';
 import {
-  ArrowLeft,
-  CheckCircleIcon,
-  LucideAngularModule,
-  UserCogIcon,
-} from 'lucide-angular';
+  LucideArrowLeft,
+  LucideCircleCheckBig,
+  LucideDynamicIcon,
+  LucideUserCog,
+} from '@lucide/angular';
 
 @Component({
   selector: 'app-edit-profile',
   templateUrl: './edit-profile.page.html',
   styleUrls: ['./edit-profile.page.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     IonContent,
     IonHeader,
@@ -46,7 +52,7 @@ import {
     CommonModule,
     FormsModule,
     ReactiveFormsModule,
-    LucideAngularModule,
+    LucideDynamicIcon,
     RouterLink,
   ],
 })
@@ -58,9 +64,9 @@ export class EditProfilePage implements OnInit {
   uiService = inject(UiService);
   toastController = inject(ToastController);
   userForm!: FormGroup;
-  backIcon = ArrowLeft;
-  editProfileIcon = UserCogIcon;
-  completeEditProfileIcon = CheckCircleIcon;
+  backIcon = LucideArrowLeft;
+  editProfileIcon = LucideUserCog;
+  completeEditProfileIcon = LucideCircleCheckBig;
 
   ngOnInit(): void {
     this.userForm = this.fb.group({

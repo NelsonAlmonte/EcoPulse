@@ -1,5 +1,5 @@
-import { Component, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
+
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import {
@@ -9,17 +9,22 @@ import {
   IonRippleEffect,
   IonTitle,
   IonToolbar,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { OfflineService } from '@core/services/offline.service';
 import { OfflineIssueDetailComponent } from '@features/report/components/offline-issue-detail/offline-issue-detail.component';
 import { AlertComponent } from '@shared/components/alert/alert.component';
-import { ArrowLeft, FolderOpenIcon, LucideAngularModule } from 'lucide-angular';
+import {
+  LucideArrowLeft,
+  LucideFolderOpen,
+  LucideDynamicIcon,
+} from '@lucide/angular';
 
 @Component({
   selector: 'app-offline-issues',
   templateUrl: './offline-issues.page.html',
   styleUrls: ['./offline-issues.page.css'],
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     IonContent,
     IonHeader,
@@ -29,14 +34,13 @@ import { ArrowLeft, FolderOpenIcon, LucideAngularModule } from 'lucide-angular';
     IonRippleEffect,
     OfflineIssueDetailComponent,
     AlertComponent,
-    CommonModule,
     FormsModule,
     RouterLink,
-    LucideAngularModule,
+    LucideDynamicIcon,
   ],
 })
 export class OfflineIssuesPage {
   offlineService = inject(OfflineService);
-  backIcon = ArrowLeft;
-  emptyIcon = FolderOpenIcon;
+  backIcon = LucideArrowLeft;
+  emptyIcon = LucideFolderOpen;
 }

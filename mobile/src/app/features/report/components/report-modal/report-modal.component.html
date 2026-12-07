@@ -6,7 +6,7 @@
       (ionChange)="changeCurrentSegment($event)"
     >
       <ion-segment-button class="opacity-100" value="photo" content-id="photo">
-        <lucide-angular [img]="photoIcon" size="18"></lucide-angular>
+        <svg [lucideIcon]="photoIcon" size="18"></svg>
         <ion-label class="capitalize font-semibold">Foto</ion-label>
       </ion-segment-button>
       <ion-segment-button
@@ -14,7 +14,7 @@
         value="location"
         content-id="location"
       >
-        <lucide-angular [img]="placeIcon" size="18"></lucide-angular>
+        <svg [lucideIcon]="placeIcon" size="18"></svg>
 
         <ion-label class="capitalize font-semibold">Lugar</ion-label>
       </ion-segment-button>
@@ -23,7 +23,7 @@
         value="categories"
         content-id="categories"
       >
-        <lucide-angular [img]="issueIcon" size="18"></lucide-angular>
+        <svg [lucideIcon]="issueIcon" size="18"></svg>
 
         <ion-label class="capitalize font-semibold">Incidencia</ion-label>
       </ion-segment-button>
@@ -79,11 +79,11 @@
         (click)="cancel()"
       >
         <ion-ripple-effect></ion-ripple-effect>
-        <lucide-angular
+        <svg
           class="me-0.5"
-          [img]="cancelIcon"
+          [lucideIcon]="cancelIcon"
           size="18"
-        ></lucide-angular>
+        ></svg>
         Cancelar
       </button>
       } @else {
@@ -93,11 +93,11 @@
         (click)="back()"
       >
         <ion-ripple-effect></ion-ripple-effect>
-        <lucide-angular
+        <svg
           class="me-0.5"
-          [img]="prevIcon"
+          [lucideIcon]="prevIcon"
           size="18"
-        ></lucide-angular>
+        ></svg>
         Anterior
       </button>
       } @if (currentSegment === "categories") {
@@ -111,11 +111,11 @@
         <ion-ripple-effect></ion-ripple-effect>
         }
 
-        <lucide-angular
+        <svg
           class="me-0.5"
-          [img]="uiService.hasConnection() ? sendIcon : saveIcon"
+          [lucideIcon]="uiService.hasConnection() ? sendIcon : saveIcon"
           size="18"
-        ></lucide-angular>
+        ></svg>
 
         {{ uiService.hasConnection() ? "Enviar reporte" : "Guardar reporte" }}
       </button>
@@ -127,11 +127,11 @@
       >
         <ion-ripple-effect></ion-ripple-effect>
         Siguiente
-        <lucide-angular
+        <svg
           class="ms-0.5"
-          [img]="nextIcon"
+          [lucideIcon]="nextIcon"
           size="18"
-        ></lucide-angular>
+        ></svg>
       </button>
       }
     </div>

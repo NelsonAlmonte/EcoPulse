@@ -4,7 +4,7 @@ import { ApiService } from '@core/services/api.service';
 import { CreateIssueDto } from '@shared/dto/issue.dto';
 import { Issue, SupaBaseUploadFileResponse } from '@shared/models/issue.model';
 import { environment } from 'src/environments/environment';
-import { ToastController } from '@ionic/angular/standalone';
+import { ToastController } from '@ionic/angular';
 import { Bounds } from '@shared/models/user.model';
 import { List } from '@shared/models/response.model';
 import { Status } from '@shared/constants/system.constant';

@@ -1,4 +1,9 @@
-import { Component, inject, input } from '@angular/core';
+import {
+  Component,
+  inject,
+  input,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
   IonContent,
@@ -14,7 +19,7 @@ import {
   IonToolbar,
   ModalController,
   SegmentChangeEventDetail,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { firstValueFrom } from 'rxjs';
 import { Geolocation } from '@capacitor/geolocation';
 import { IssueService } from '@core/services/issue.service';
@@ -24,16 +29,16 @@ import { LocationPreviewComponent } from '@features/report/components/location-p
 import { BannerComponent } from '@shared/components/banner/banner.component';
 import { v4 as uuidv4 } from 'uuid';
 import {
-  AlertTriangleIcon,
-  ArrowLeftIcon,
-  ArrowRightIcon,
-  BanIcon,
-  ImageIcon,
-  LucideAngularModule,
-  MapPinIcon,
-  SaveIcon,
-  SendIcon,
-} from 'lucide-angular';
+  LucideTriangleExclamationPoint,
+  LucideArrowLeft,
+  LucideArrowRight,
+  LucideBan,
+  LucideImage,
+  LucideDynamicIcon,
+  LucideMapPin,
+  LucideSave,
+  LucideSend,
+} from '@lucide/angular';
 import { UserService } from '@core/services/user.service';
 import { UiService } from '@core/services/ui.service';
 import { OfflineService } from '@core/services/offline.service';
@@ -48,6 +53,7 @@ import { DEFAULT_STATUS } from '@shared/constants/system.constant';
   selector: 'app-report-modal',
   templateUrl: './report-modal.component.html',
   styleUrls: ['./report-modal.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     IonContent,
     IonHeader,
@@ -64,7 +70,7 @@ import { DEFAULT_STATUS } from '@shared/constants/system.constant';
     LocationPreviewComponent,
     BannerComponent,
     FormsModule,
-    LucideAngularModule,
+    LucideDynamicIcon,
   ],
 })
 export class ReportModalComponent {
@@ -79,14 +85,14 @@ export class ReportModalComponent {
   selectedCategory: Category | null = null;
   currentSegment: string = 'photo';
   segments: string[] = ['photo', 'location', 'categories'];
-  nextIcon = ArrowRightIcon;
-  prevIcon = ArrowLeftIcon;
-  sendIcon = SendIcon;
-  saveIcon = SaveIcon;
-  cancelIcon = BanIcon;
-  photoIcon = ImageIcon;
-  placeIcon = MapPinIcon;
-  issueIcon = AlertTriangleIcon;
+  nextIcon = LucideArrowRight;
+  prevIcon = LucideArrowLeft;
+  sendIcon = LucideSend;
+  saveIcon = LucideSave;
+  cancelIcon = LucideBan;
+  photoIcon = LucideImage;
+  placeIcon = LucideMapPin;
+  issueIcon = LucideTriangleExclamationPoint;
   buttonOptions = {
     default: {
       text: 'Enviar',

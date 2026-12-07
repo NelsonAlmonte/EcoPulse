@@ -3,11 +3,11 @@
 } @else {
 <div class="flex flex-col items-center rounded-2xl mb-4">
   <div>
-    <lucide-angular
+    <svg
       class="md-on-surface-variant"
-      [img]="userIcon"
+      [lucideIcon]="userIcon"
       size="80"
-    ></lucide-angular>
+    ></svg>
   </div>
   <span class="md-on-surface-background text-xl font-semibold"
     >{{ userService.user()?.name }} {{ userService.user()?.last }}</span

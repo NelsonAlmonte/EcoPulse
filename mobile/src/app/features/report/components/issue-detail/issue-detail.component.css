@@ -3,7 +3,7 @@ ion-avatar {
   height: 50px;
 }
 
-::ng-deep .highlighted lucide-angular svg {
+::ng-deep .highlighted svg.lucide {
   stroke: var(--md-sys-color-primary);
   fill: var(--md-sys-color-primary);
 }

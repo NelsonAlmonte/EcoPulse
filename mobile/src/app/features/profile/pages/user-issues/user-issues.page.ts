@@ -1,5 +1,10 @@
-import { Component, inject, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import {
+  Component,
+  inject,
+  signal,
+  ChangeDetectionStrategy,
+} from '@angular/core';
+
 import { FormsModule } from '@angular/forms';
 import {
   InfiniteScrollCustomEvent,
@@ -16,13 +21,17 @@ import {
   RefresherCustomEvent,
   ToastController,
   IonActionSheet,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { IssueListComponent } from '@features/report/components/issue-list/issue-list.component';
 import { StatusFilterComponent } from '@features/report/components/status-filter/status-filter.component';
 import { UserService } from '@core/services/user.service';
 import { AuthService } from '@core/services/auth.service';
 import { UiService } from '@core/services/ui.service';
-import { ArrowLeft, ArrowUpDown, LucideAngularModule } from 'lucide-angular';
+import {
+  LucideArrowLeft,
+  LucideArrowUpDown,
+  LucideDynamicIcon,
+} from '@lucide/angular';
 import { RouterLink } from '@angular/router';
 import type { OverlayEventDetail } from '@ionic/core';
 import { Status } from '@shared/constants/system.constant';
@@ -34,6 +43,7 @@ import { Issue } from '@shared/models/issue.model';
   templateUrl: './user-issues.page.html',
   styleUrls: ['./user-issues.page.css'],
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     IonContent,
     IonHeader,
@@ -46,11 +56,10 @@ import { Issue } from '@shared/models/issue.model';
     IonInfiniteScrollContent,
     IonRippleEffect,
     IonActionSheet,
-    CommonModule,
     FormsModule,
     IssueListComponent,
     StatusFilterComponent,
-    LucideAngularModule,
+    LucideDynamicIcon,
     RouterLink,
   ],
 })
@@ -88,8 +97,8 @@ export class UserIssuesPage {
   ];
   orderBy = 'createdAt:desc';
   filter: Status = 'TODO';
-  backIcon = ArrowLeft;
-  orderIcon = ArrowUpDown;
+  backIcon = LucideArrowLeft;
+  orderIcon = LucideArrowUpDown;
 
   private _fetchIssues(options?: {
     page?: number;

@@ -3,7 +3,7 @@
   [class.highlighted]="issue().hasCurrentUserHighlight"
 >
   <ion-ripple-effect></ion-ripple-effect>
-  <lucide-angular [img]="highlightIcon" size="18"></lucide-angular>
+  <svg [lucideIcon]="highlightIcon" size="18"></svg>
   <span class="ms-0.5 text-sm font-semibold md-on-surface">{{
     issue().highlights
   }}</span>

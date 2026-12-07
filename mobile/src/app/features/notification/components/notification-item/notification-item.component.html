@@ -7,10 +7,10 @@
       <div
         class="md-secondary-container md-on-secondary-container rounded-xl p-2 me-4"
       >
-        <lucide-angular
-          [img]="statusMap[notification().statusTo].icon"
+        <svg
+          [lucideIcon]="statusMap[notification().statusTo].icon"
           size="24"
-        ></lucide-angular>
+        ></svg>
       </div>
       <div>
         Tu reporte de
@@ -38,7 +38,7 @@
         (click)="openOptions()"
       >
         <ion-ripple-effect class="md-on-surface"></ion-ripple-effect>
-        <lucide-angular [img]="optionsIcon" size="22"></lucide-angular>
+        <svg [lucideIcon]="optionsIcon" size="22"></svg>
       </button>
     </div>
   </div>

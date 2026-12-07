@@ -6,7 +6,7 @@
         [routerLink]="pageFrom"
       >
         <ion-ripple-effect></ion-ripple-effect>
-        <lucide-angular [img]="backIcon" size="24"></lucide-angular>
+        <svg [lucideIcon]="backIcon" size="24"></svg>
       </a>
     </ion-buttons>
     <ion-title class="font-semibold">Notificaciones</ion-title>
@@ -59,7 +59,7 @@
       @if (canGetMore()) {
       <ion-ripple-effect></ion-ripple-effect>
       }
-      <lucide-angular class="me-1" [img]="moreIcon" size="24"></lucide-angular>
+      <svg class="me-1" [lucideIcon]="moreIcon" size="24"></svg>
       <span> Mostrar más </span>
     </button>
   </div>

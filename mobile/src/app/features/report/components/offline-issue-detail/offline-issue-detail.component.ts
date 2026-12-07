@@ -1,4 +1,9 @@
-import { Component, inject, input } from '@angular/core';
+import {
+  Component,
+  inject,
+  input,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { IssueCardComponent } from '@features/report/components/issue-card/issue-card.component';
 import {
   IonRippleEffect,
@@ -7,8 +12,8 @@ import {
   ModalController,
   ToastController,
   LoadingController,
-} from '@ionic/angular/standalone';
-import { EllipsisIcon, LucideAngularModule } from 'lucide-angular';
+} from '@ionic/angular';
+import { LucideEllipsis, LucideDynamicIcon } from '@lucide/angular';
 import { v4 as uuidv4 } from 'uuid';
 import { Issue } from '@shared/models/issue.model';
 import { OverlayEventDetail } from '@ionic/core';
@@ -26,10 +31,11 @@ import { DEFAULT_STATUS } from '@shared/constants/system.constant';
   selector: 'app-offline-issue-detail',
   templateUrl: './offline-issue-detail.component.html',
   styleUrls: ['./offline-issue-detail.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     IssueCardComponent,
     IonRippleEffect,
-    LucideAngularModule,
+    LucideDynamicIcon,
     IonActionSheet,
   ],
 })
@@ -64,7 +70,7 @@ export class OfflineIssueDetailComponent {
       },
     },
   ];
-  optionsIcon = EllipsisIcon;
+  optionsIcon = LucideEllipsis;
 
   async handleOptions(event: CustomEvent<OverlayEventDetail>): Promise<void> {
     const selectedOption = event.detail.data;

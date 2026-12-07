@@ -1,18 +1,20 @@
-import { Component, inject, input } from '@angular/core';
-import { Router } from '@angular/router';
 import {
-  IonRippleEffect,
-  ActionSheetController,
-} from '@ionic/angular/standalone';
+  Component,
+  inject,
+  input,
+  ChangeDetectionStrategy,
+} from '@angular/core';
+import { Router } from '@angular/router';
+import { IonRippleEffect, ActionSheetController } from '@ionic/angular';
 import { OverlayEventDetail } from '@ionic/core';
 import {
-  CircleCheck,
-  CircleDot,
-  CircleEllipsis,
-  CircleX,
-  EllipsisIcon,
-  LucideAngularModule,
-} from 'lucide-angular';
+  LucideCircleCheck,
+  LucideCircleDot,
+  LucideCircleEllipsis,
+  LucideCircleX,
+  LucideEllipsis,
+  LucideDynamicIcon,
+} from '@lucide/angular';
 import { UiService } from '@core/services/ui.service';
 import { NotificationService } from '@core/services/notification.service';
 import { RelativeTimePipe } from '@shared/pipes/relative-time.pipe';
@@ -24,7 +26,8 @@ import { tap } from 'rxjs';
   selector: 'app-notification-item',
   templateUrl: './notification-item.component.html',
   styleUrls: ['./notification-item.component.css'],
-  imports: [IonRippleEffect, LucideAngularModule, RelativeTimePipe],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [IonRippleEffect, LucideDynamicIcon, RelativeTimePipe],
 })
 export class NotificationItemComponent {
   notification = input.required<Notification>();
@@ -32,23 +35,23 @@ export class NotificationItemComponent {
   uiService = inject(UiService);
   actionSheetController = inject(ActionSheetController);
   router = inject(Router);
-  optionsIcon = EllipsisIcon;
+  optionsIcon = LucideEllipsis;
   statusMap = {
     PENDIENTE: {
       label: 'Pendiente',
-      icon: CircleDot,
+      icon: LucideCircleDot,
     },
     EN_PROCESO: {
       label: 'En proceso',
-      icon: CircleEllipsis,
+      icon: LucideCircleEllipsis,
     },
     RESUELTO: {
       label: 'Resuelto',
-      icon: CircleCheck,
+      icon: LucideCircleCheck,
     },
     DESCARTADO: {
       label: 'Descartado',
-      icon: CircleX,
+      icon: LucideCircleX,
     },
   } as const;
   actionSheetButtons = [

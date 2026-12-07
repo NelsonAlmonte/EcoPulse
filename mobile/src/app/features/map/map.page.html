@@ -8,7 +8,7 @@
         id="open-order-action-sheet-map"
       >
         <ion-ripple-effect></ion-ripple-effect>
-        <lucide-angular [img]="orderIcon" size="24"></lucide-angular>
+        <svg [lucideIcon]="orderIcon" size="24"></svg>
       </button>
     </ion-buttons>
   </ion-toolbar>
@@ -35,11 +35,11 @@
       >
         <ion-ripple-effect></ion-ripple-effect>
 
-        <lucide-angular
+        <svg
           class="me-1"
-          [img]="chevronUpIcon"
+          [lucideIcon]="chevronUpIcon"
           size="24"
-        ></lucide-angular>
+        ></svg>
 
         <span> {{ issueService.issueList().pagination.total }} Reportes </span>
       </button>

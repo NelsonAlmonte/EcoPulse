@@ -3,6 +3,7 @@ import {
   EnvironmentInjector,
   inject,
   ViewChild,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { OfflineService } from '@core/services/offline.service';
 import {
@@ -12,7 +13,7 @@ import {
   IonIcon,
   IonLabel,
   IonBadge,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import {
   mapOutline,
@@ -27,6 +28,7 @@ import {
   selector: 'app-tabs',
   templateUrl: 'tabs.page.html',
   styleUrls: ['tabs.page.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [IonTabs, IonTabBar, IonTabButton, IonIcon, IonLabel, IonBadge],
 })
 export class TabsPage {

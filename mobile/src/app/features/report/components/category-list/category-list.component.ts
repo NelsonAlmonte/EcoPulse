@@ -4,11 +4,12 @@ import {
   OnInit,
   output,
   ViewEncapsulation,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 import { CategoryService } from '@core/services/category.service';
-import { IonRippleEffect } from '@ionic/angular/standalone';
-import { FolderOpenIcon, LucideAngularModule } from 'lucide-angular';
+import { IonRippleEffect } from '@ionic/angular';
+import { LucideFolderOpen } from '@lucide/angular';
 import { AlertComponent } from '@shared/components/alert/alert.component';
 import { UiService } from '@core/services/ui.service';
 import { Category } from '@shared/models/category.model';
@@ -17,7 +18,8 @@ import { Category } from '@shared/models/category.model';
   selector: 'app-category-list',
   templateUrl: './category-list.component.html',
   styleUrls: ['./category-list.component.css'],
-  imports: [IonRippleEffect, LucideAngularModule, AlertComponent],
+  imports: [IonRippleEffect, AlertComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   encapsulation: ViewEncapsulation.None,
 })
 export class CategoryListComponent implements OnInit {
@@ -27,7 +29,7 @@ export class CategoryListComponent implements OnInit {
   selectCategory = output<Category>();
   selectedElement: HTMLDivElement | null = null;
   selectedCategory: Category | null = null;
-  emptyIcon = FolderOpenIcon;
+  emptyIcon = LucideFolderOpen;
 
   ngOnInit(): void {
     const cachedCategories = localStorage.getItem('categories');

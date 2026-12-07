@@ -1,5 +1,10 @@
-import { Component, inject, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import {
+  Component,
+  inject,
+  signal,
+  ChangeDetectionStrategy,
+} from '@angular/core';
+
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import {
   IonContent,
@@ -11,15 +16,15 @@ import {
   IonRefresher,
   IonRefresherContent,
   IonSpinner,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { RefresherCustomEvent } from '@ionic/core';
 import {
-  ArrowLeft,
-  ChevronDown,
-  FolderOpenIcon,
-  LucideAngularModule,
-  WifiOffIcon,
-} from 'lucide-angular';
+  LucideArrowLeft,
+  LucideChevronDown,
+  LucideFolderOpen,
+  LucideDynamicIcon,
+  LucideWifiOff,
+} from '@lucide/angular';
 import { NotificationService } from '@core/services/notification.service';
 import { AuthService } from '@core/services/auth.service';
 import { UiService } from '@core/services/ui.service';
@@ -34,6 +39,7 @@ import { Notification } from '@shared/models/notification.model';
   templateUrl: './notifications.page.html',
   styleUrls: ['./notifications.page.css'],
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     IonContent,
     IonHeader,
@@ -44,8 +50,7 @@ import { Notification } from '@shared/models/notification.model';
     IonRefresher,
     IonRefresherContent,
     IonSpinner,
-    LucideAngularModule,
-    CommonModule,
+    LucideDynamicIcon,
     RouterLink,
     AlertComponent,
     NotificationItemComponent,
@@ -60,10 +65,10 @@ export class NotificationsPage {
   canGetMore = signal(true);
   isLoading = signal(false);
   pageFrom = '';
-  backIcon = ArrowLeft;
-  noConnectionIcon = WifiOffIcon;
-  emptyIcon = FolderOpenIcon;
-  moreIcon = ChevronDown;
+  backIcon = LucideArrowLeft;
+  noConnectionIcon = LucideWifiOff;
+  emptyIcon = LucideFolderOpen;
+  moreIcon = LucideChevronDown;
 
   async ionViewWillEnter() {
     this.route.queryParamMap.subscribe((params) => {

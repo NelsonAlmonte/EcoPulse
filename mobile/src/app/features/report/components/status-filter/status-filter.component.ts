@@ -1,21 +1,22 @@
-import { Component, output } from '@angular/core';
-import { IonRippleEffect } from '@ionic/angular/standalone';
+import { Component, output, ChangeDetectionStrategy } from '@angular/core';
+import { IonRippleEffect } from '@ionic/angular';
 import { Status } from '@shared/constants/system.constant';
 import {
-  Circle,
-  CircleCheck,
-  CircleDot,
-  CircleEllipsis,
-  CircleX,
-  LucideAngularModule,
-} from 'lucide-angular';
+  LucideCircle,
+  LucideCircleCheck,
+  LucideCircleDot,
+  LucideCircleEllipsis,
+  LucideCircleX,
+  LucideDynamicIcon,
+} from '@lucide/angular';
 
 @Component({
   selector: 'app-status-filter',
   templateUrl: './status-filter.component.html',
   styleUrls: ['./status-filter.component.css'],
   standalone: true,
-  imports: [IonRippleEffect, LucideAngularModule],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [IonRippleEffect, LucideDynamicIcon],
 })
 export class StatusFilterComponent {
   filterSelected = output<Status>();
@@ -24,27 +25,27 @@ export class StatusFilterComponent {
     {
       value: 'TODO',
       label: 'Todos',
-      icon: Circle,
+      icon: LucideCircle,
     },
     {
       value: 'PENDIENTE',
       label: 'Pendientes',
-      icon: CircleDot,
+      icon: LucideCircleDot,
     },
     {
       value: 'EN_PROCESO',
       label: 'En proceso',
-      icon: CircleEllipsis,
+      icon: LucideCircleEllipsis,
     },
     {
       value: 'RESUELTO',
       label: 'Resueltos',
-      icon: CircleCheck,
+      icon: LucideCircleCheck,
     },
     {
       value: 'DESCARTADO',
       label: 'Descartados',
-      icon: CircleX,
+      icon: LucideCircleX,
     },
   ] as const;
 

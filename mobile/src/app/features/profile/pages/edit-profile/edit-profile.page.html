@@ -6,7 +6,7 @@
         routerLink="/tabs/profile"
       >
         <ion-ripple-effect></ion-ripple-effect>
-        <lucide-angular [img]="backIcon" size="24"></lucide-angular>
+        <svg [lucideIcon]="backIcon" size="24"></svg>
       </a>
     </ion-buttons>
     <ion-title class="font-semibold">Editar perfil</ion-title>
@@ -58,11 +58,11 @@
         @if (userForm.valid) {
         <ion-ripple-effect></ion-ripple-effect>
         }
-        <lucide-angular
+        <svg
           class="me-1"
-          [img]="completeEditProfileIcon"
+          [lucideIcon]="completeEditProfileIcon"
           size="18"
-        ></lucide-angular>
+        ></svg>
         Actualizar datos
       </button>
     </div>

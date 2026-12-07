@@ -1,4 +1,9 @@
-import { Component, inject, input } from '@angular/core';
+import {
+  Component,
+  inject,
+  input,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { AuthService } from '@core/services/auth.service';
 import { IssueService } from '@core/services/issue.service';
 import { UiService } from '@core/services/ui.service';
@@ -7,23 +12,15 @@ import { IssueDetailComponent } from '@features/report/components/issue-detail/i
 import { IssueDetailLoadingComponent } from '@shared/components/issue-detail-loading/issue-detail-loading.component';
 import { Issue } from '@shared/models/issue.model';
 import { List } from '@shared/models/response.model';
-import {
-  FolderOpenIcon,
-  LucideAngularModule,
-  WifiOffIcon,
-} from 'lucide-angular';
+import { LucideFolderOpen, LucideWifiOff } from '@lucide/angular';
 import { AlertComponent } from '@shared/components/alert/alert.component';
 
 @Component({
   selector: 'app-issue-list',
   templateUrl: './issue-list.component.html',
   styleUrls: ['./issue-list.component.css'],
-  imports: [
-    IssueDetailComponent,
-    IssueDetailLoadingComponent,
-    LucideAngularModule,
-    AlertComponent,
-  ],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [IssueDetailComponent, IssueDetailLoadingComponent, AlertComponent],
 })
 export class IssueListComponent {
   userService = inject(UserService);
@@ -31,6 +28,6 @@ export class IssueListComponent {
   authService = inject(AuthService);
   uiService = inject(UiService);
   issueList = input<List<Issue[]>>();
-  emptyIcon = FolderOpenIcon;
-  noConnectionIcon = WifiOffIcon;
+  emptyIcon = LucideFolderOpen;
+  noConnectionIcon = LucideWifiOff;
 }

@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import {
   Component,
   ElementRef,
@@ -6,20 +5,22 @@ import {
   input,
   Renderer2,
   ViewChild,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { AuthService } from '@core/services/auth.service';
 import { HighlightService } from '@core/services/highlight.service';
 import { UiService } from '@core/services/ui.service';
-import { ToastController } from '@ionic/angular/standalone';
+import { ToastController } from '@ionic/angular';
 import { HighlightDto } from '@shared/dto/highlight.dto';
 import { Issue } from '@shared/models/issue.model';
-import { LucideAngularModule, StarIcon } from 'lucide-angular';
+import { LucideDynamicIcon, LucideStar } from '@lucide/angular';
 
 @Component({
   selector: 'app-highlight-button',
   templateUrl: './highlight-button.component.html',
   styleUrls: ['./highlight-button.component.css'],
-  imports: [LucideAngularModule, CommonModule],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [LucideDynamicIcon],
 })
 export class HighlightButtonComponent {
   issue = input.required<Issue>();
@@ -29,7 +30,7 @@ export class HighlightButtonComponent {
   uiService = inject(UiService);
   toastController = inject(ToastController);
   @ViewChild('highlightsCount') highlightsCount!: ElementRef<HTMLSpanElement>;
-  highlightIcon = StarIcon;
+  highlightIcon = LucideStar;
 
   manageHighlight(event: MouseEvent): void {
     const button = event.currentTarget as HTMLButtonElement;

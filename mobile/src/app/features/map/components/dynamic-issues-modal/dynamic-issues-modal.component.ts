@@ -1,4 +1,10 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import {
+  Component,
+  inject,
+  OnInit,
+  signal,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { IssueService } from '@core/services/issue.service';
 import { MapService } from '@core/services/map.service';
 import { UiService } from '@core/services/ui.service';
@@ -11,17 +17,18 @@ import {
   IonRippleEffect,
   ModalController,
   ToastController,
-} from '@ionic/angular/standalone';
-import { LucideAngularModule, MapIcon, XIcon } from 'lucide-angular';
+} from '@ionic/angular';
+import { LucideDynamicIcon, LucideMap, LucideX } from '@lucide/angular';
 
 @Component({
   selector: 'app-dynamic-issues-modal',
   templateUrl: './dynamic-issues-modal.component.html',
   styleUrls: ['./dynamic-issues-modal.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     IonContent,
     IssueListComponent,
-    LucideAngularModule,
+    LucideDynamicIcon,
     IonInfiniteScroll,
     IonInfiniteScrollContent,
     IonRippleEffect,
@@ -34,8 +41,8 @@ export class DynamicIssuesModalComponent implements OnInit {
   modalController = inject(ModalController);
   toastController = inject(ToastController);
   canGetMore = signal(true);
-  mapIcon = MapIcon;
-  xIcon = XIcon;
+  mapIcon = LucideMap;
+  xIcon = LucideX;
 
   ngOnInit(): void {
     this.canGetMore.set(true);
@@ -71,7 +78,7 @@ export class DynamicIssuesModalComponent implements OnInit {
       },
       error: async (err) => {
         await this.uiService.showToast(
-          'Ocurrió un error al obtener los reportes.',
+          'Ocurrió un error al obtener los reportes.'
         );
       },
       complete: () => this.issueService.isLoading.set(false),

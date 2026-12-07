@@ -1,5 +1,5 @@
-import { Component, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
+
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Camera, CameraDirection } from '@capacitor/camera';
@@ -15,7 +15,7 @@ import {
   ModalController,
   RefresherCustomEvent,
   ToastController,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { ReportModalComponent } from '@features/report/components/report-modal/report-modal.component';
 import { LocationPreviewComponent } from '@features/report/components/location-preview/location-preview.component';
 import { IssueListComponent } from '@features/report/components/issue-list/issue-list.component';
@@ -23,7 +23,11 @@ import { AuthService } from '@core/services/auth.service';
 import { UserService } from '@core/services/user.service';
 import { LocationService } from '@core/services/location.service';
 import { UiService } from '@core/services/ui.service';
-import { ArrowRight, CameraIcon, LucideAngularModule } from 'lucide-angular';
+import {
+  LucideArrowRight,
+  LucideCamera,
+  LucideDynamicIcon,
+} from '@lucide/angular';
 import { NotificationButtonComponent } from '@shared/components/notification-button/notification-button.component';
 
 @Component({
@@ -31,6 +35,7 @@ import { NotificationButtonComponent } from '@shared/components/notification-but
   templateUrl: './report.page.html',
   styleUrls: ['./report.page.css'],
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     IonContent,
     IonHeader,
@@ -40,12 +45,11 @@ import { NotificationButtonComponent } from '@shared/components/notification-but
     IonRefresherContent,
     IonButtons,
     IonRippleEffect,
-    CommonModule,
     FormsModule,
     LocationPreviewComponent,
     IssueListComponent,
     NotificationButtonComponent,
-    LucideAngularModule,
+    LucideDynamicIcon,
   ],
 })
 export class ReportPage {
@@ -56,8 +60,8 @@ export class ReportPage {
   modalController = inject(ModalController);
   toastController = inject(ToastController);
   router = inject(Router);
-  cameraIcon = CameraIcon;
-  arrowRight = ArrowRight;
+  cameraIcon = LucideCamera;
+  arrowRight = LucideArrowRight;
 
   ionViewWillEnter(): void {
     if (
@@ -118,6 +122,7 @@ export class ReportPage {
         photo: photo,
       },
       cssClass: 'report-modal',
+      handleBehavior: 'none',
     });
     modal.present();
 

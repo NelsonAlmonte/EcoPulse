@@ -1,15 +1,16 @@
-import { Component, input } from '@angular/core';
-import { IonRippleEffect } from '@ionic/angular/standalone';
+import { Component, input, ChangeDetectionStrategy } from '@angular/core';
+import { IonRippleEffect } from '@ionic/angular';
 import { Issue } from '@shared/models/issue.model';
-import { LucideAngularModule, StarIcon } from 'lucide-angular';
+import { LucideDynamicIcon, LucideStar } from '@lucide/angular';
 
 @Component({
   selector: 'app-issue-marker',
   templateUrl: './issue-marker.component.html',
   styleUrls: ['./issue-marker.component.css'],
-  imports: [IonRippleEffect, LucideAngularModule],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [IonRippleEffect, LucideDynamicIcon],
 })
 export class IssueMarkerComponent {
   issue = input.required<Issue>();
-  highlightIcon = StarIcon;
+  highlightIcon = LucideStar;
 }

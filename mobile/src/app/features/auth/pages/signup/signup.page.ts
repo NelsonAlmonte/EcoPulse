@@ -1,4 +1,9 @@
-import { Component, inject, OnInit } from '@angular/core';
+import {
+  Component,
+  inject,
+  OnInit,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
 import {
@@ -14,7 +19,7 @@ import {
   IonRippleEffect,
   LoadingController,
   ToastController,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { AuthService } from '@core/services/auth.service';
 import { UiService } from '@core/services/ui.service';
 import { UserService } from '@core/services/user.service';
@@ -26,6 +31,7 @@ import { catchError, switchMap, throwError } from 'rxjs';
   templateUrl: './signup.page.html',
   styleUrls: ['./signup.page.css'],
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     IonInput,
     IonContent,

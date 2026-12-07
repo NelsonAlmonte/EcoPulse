@@ -4,7 +4,7 @@
   [queryParams]="{ from: from() }"
 >
   <ion-ripple-effect></ion-ripple-effect>
-  <lucide-angular [img]="notificationIcon" size="24"></lucide-angular>
+  <svg [lucideIcon]="notificationIcon" size="24"></svg>
   @if (notificationService.hasNewNotification() || hasNewNotification) {
   <div class="absolute top-0 right-0 w-2 h-2 rounded-full md-error"></div>
   }

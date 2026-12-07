@@ -29,7 +29,7 @@
       (click)="navigate('/user-issues')"
     >
       <ion-ripple-effect></ion-ripple-effect>
-      <lucide-angular [img]="arrowRight" size="18"></lucide-angular>
+      <svg [lucideIcon]="arrowRight" size="18"></svg>
     </button>
   </div>
 
@@ -47,11 +47,11 @@
       @if (locationService.hasLocationPermission()) {
       <ion-ripple-effect></ion-ripple-effect>
       }
-      <lucide-angular
+      <svg
         class="me-1"
-        [img]="cameraIcon"
+        [lucideIcon]="cameraIcon"
         size="24"
-      ></lucide-angular>
+      ></svg>
       <span>Reportar</span>
     </button>
   </div>

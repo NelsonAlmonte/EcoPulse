@@ -1,4 +1,9 @@
-import { Component, inject, input } from '@angular/core';
+import {
+  Component,
+  inject,
+  input,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { IssueService } from '@core/services/issue.service';
 import {
   ActionSheetController,
@@ -6,7 +11,7 @@ import {
   LoadingController,
   ModalController,
   ToastController,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { DEFAULT_STATUS } from '@shared/constants/system.constant';
 import { Issue } from '@shared/models/issue.model';
 import { IssueCardComponent } from '@features/report/components/issue-card/issue-card.component';
@@ -14,13 +19,13 @@ import { HighlightButtonComponent } from '@features/report/components/highlight-
 import { IssuePhotoComponent } from '@features/report/components/issue-photo/issue-photo.component';
 import { IssueDetailLoadingComponent } from '@shared/components/issue-detail-loading/issue-detail-loading.component';
 import {
-  CheckCircleIcon,
-  CircleUserIcon,
-  ClockIcon,
-  EllipsisIcon,
-  LucideAngularModule,
-  Maximize2Icon,
-} from 'lucide-angular';
+  LucideCircleCheckBig,
+  LucideCircleUser,
+  LucideClock,
+  LucideEllipsis,
+  LucideDynamicIcon,
+  LucideMaximize2,
+} from '@lucide/angular';
 import type { OverlayEventDetail } from '@ionic/core';
 import { UserService } from '@core/services/user.service';
 import { AuthService } from '@core/services/auth.service';
@@ -33,9 +38,10 @@ import { Router } from '@angular/router';
   selector: 'app-issue-detail',
   templateUrl: './issue-detail.component.html',
   styleUrls: ['./issue-detail.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     IonRippleEffect,
-    LucideAngularModule,
+    LucideDynamicIcon,
     IssueCardComponent,
     HighlightButtonComponent,
     IssueDetailLoadingComponent,
@@ -54,11 +60,11 @@ export class IssueDetailComponent {
   router = inject(Router);
   issue = input.required<Issue | null>();
   DEFAULT_STATUS = DEFAULT_STATUS;
-  checkCircle = CheckCircleIcon;
-  clockIcon = ClockIcon;
-  userIcon = CircleUserIcon;
-  viewPhotoIcon = Maximize2Icon;
-  optionsIcon = EllipsisIcon;
+  checkCircle = LucideCircleCheckBig;
+  clockIcon = LucideClock;
+  userIcon = LucideCircleUser;
+  viewPhotoIcon = LucideMaximize2;
+  optionsIcon = LucideEllipsis;
   actionSheetButtons = [
     {
       text: 'Ver imágen completa',
@@ -230,6 +236,7 @@ export class IssueDetailComponent {
       componentProps: {
         photo: issue.photo,
       },
+      handleBehavior: 'none',
     });
 
     await modal.present();
