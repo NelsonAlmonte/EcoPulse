@@ -14,9 +14,8 @@ import {
   IonToolbar,
   ModalController,
   SegmentChangeEventDetail,
-  ToastController,
 } from '@ionic/angular/standalone';
-import { catchError, from, Observable, switchMap, throwError } from 'rxjs';
+import { firstValueFrom } from 'rxjs';
 import { Geolocation } from '@capacitor/geolocation';
 import { IssueService } from '@core/services/issue.service';
 import { AuthService } from '@core/services/auth.service';
@@ -44,7 +43,6 @@ import { dataUrlToFile } from '@shared/utils/file.util';
 import { Category } from '@shared/models/category.model';
 import { CreateIssueDto } from '@shared/dto/issue.dto';
 import { DEFAULT_STATUS } from '@shared/constants/system.constant';
-import { User } from '@shared/models/user.model';
 
 @Component({
   selector: 'app-report-modal',
@@ -76,7 +74,6 @@ export class ReportModalComponent {
   uiService = inject(UiService);
   offlineService = inject(OfflineService);
   modalController = inject(ModalController);
-  toastController = inject(ToastController);
   photo = input.required<string>();
   comment: string = '';
   selectedCategory: Category | null = null;
@@ -128,87 +125,102 @@ export class ReportModalComponent {
   async sendIssue(): Promise<void> {
     await this.uiService.showLoading('Enviando reporte...');
 
-    const issue = await this.buildIssue();
-    const formData = new FormData();
+    let issue: CreateIssueDto | undefined;
+    let published: Issue;
 
-    formData.append(
-      'photo',
-      dataUrlToFile(this.photo().toString(), `issue-${uuidv4()}.jpg`)
-    );
+    try {
+      const author = this.authService.user();
 
-    this.issueService
-      .uploadPhoto(formData)
-      .pipe(
-        switchMap((response) => {
-          issue.photo = `${response.fullPath}`;
+      if (!author) throw new Error('Falta la sesión');
 
-          return this.issueService.createIssue(issue);
-        }),
-        catchError((err) => {
-          this.saveOfflineIssue();
+      issue = await this.buildIssue(author.id);
 
-          return from(this.uiService.hideLoading()).pipe(
-            switchMap(() => this.handleError(err))
-          );
-        })
-      )
-      .subscribe(async (response) => {
-        await this.uiService.hideLoading();
+      const formData = new FormData();
+      formData.append(
+        'photo',
+        dataUrlToFile(issue.photo, `issue-${uuidv4()}.jpg`)
+      );
 
-        this.modalController.dismiss(response, 'confirm');
+      const uploaded = await firstValueFrom(
+        this.issueService.uploadPhoto(formData)
+      );
+      published = await firstValueFrom(
+        this.issueService.createIssue({ ...issue, photo: uploaded.fullPath })
+      );
+    } catch {
+      await this.uiService.hideLoading();
 
-        this.userService.issueList.update((current) =>
-          this.updateUserIssues(current, response)
-        );
-
+      if (issue) {
+        await this.saveOfflineIssue(issue);
+      } else {
         await this.uiService.showToast(
-          'Tu reporte se ha enviado correctamente.',
-          'take-picture-button'
+          'No se pudo preparar el reporte. Comprueba tu sesión y ubicación.'
         );
-      });
-  }
-
-  async saveOfflineIssue(): Promise<void> {
-    await this.uiService.showLoading('Guardando reporte...');
-
-    const issue = await this.buildIssue();
-    let user = this.userService.user();
-
-    if (!user) {
-      const rawUser = localStorage.getItem('user');
-
-      if (!rawUser) {
-        await this.uiService.showToast(
-          'Ocurrió un error al obtener tu información.',
-          'report-modal-footer'
-        );
-        return;
       }
-
-      user = JSON.parse(rawUser) as User;
+      return;
     }
 
-    const offlineIssue: Issue = {
-      id: uuidv4(),
-      photo: issue.photo,
-      status: issue.status,
-      latitude: issue.latitude,
-      longitude: issue.longitude,
-      comment: issue.comment,
-      categoryId: issue.category,
-      userId: user.id,
-      category: this.selectedCategory!,
-      createdAt: new Date().toISOString(),
-      user,
-      highlights: 0,
-      hasCurrentUserHighlight: false,
-    };
-
-    this.offlineService.saveOfflineIssue(offlineIssue);
-
     await this.uiService.hideLoading();
+    await this.modalController.dismiss(published, 'confirm');
 
-    this.modalController.dismiss(offlineIssue, 'confirm');
+    this.userService.issueList.update((current) =>
+      this.updateUserIssues(current, published)
+    );
+    await this.uiService.showToast(
+      'Tu reporte se ha enviado correctamente.',
+      'take-picture-button'
+    );
+  }
+
+  async saveOfflineIssue(prepared?: CreateIssueDto): Promise<void> {
+    await this.uiService.showLoading('Guardando reporte...');
+
+    const user = this.userService.user() ?? this.authService.cachedProfile();
+    if (
+      !user ||
+      (this.authService.user() && this.authService.user()?.id !== user.id)
+    ) {
+      await this.uiService.hideLoading();
+      await this.uiService.showToast(
+        'Falta el perfil local para guardar el reporte.'
+      );
+
+      return;
+    }
+
+    try {
+      const issue = prepared ?? (await this.buildIssue(user.id));
+
+      if (issue.user !== user.id) throw new Error('El autor cambió');
+
+      const offlineIssue: Issue = {
+        id: uuidv4(),
+        photo: issue.photo,
+        status: issue.status,
+        latitude: issue.latitude,
+        longitude: issue.longitude,
+        comment: issue.comment,
+        categoryId: issue.category,
+        userId: user.id,
+        category: this.selectedCategory!,
+        createdAt: new Date().toISOString(),
+        user,
+        highlights: 0,
+        hasCurrentUserHighlight: false,
+      };
+
+      this.offlineService.saveOfflineIssue(offlineIssue);
+
+      await this.modalController.dismiss(offlineIssue, 'confirm');
+    } catch {
+      await this.uiService.showToast(
+        'No se pudo guardar el reporte. Comprueba la ubicación y el espacio disponible.'
+      );
+
+      return;
+    } finally {
+      await this.uiService.hideLoading();
+    }
 
     await this.uiService.showToast(
       'Reporte guardado correctamente. Podrás enviarlo cuando tengas conexión a Internet.',
@@ -216,7 +228,7 @@ export class ReportModalComponent {
     );
   }
 
-  async buildIssue(): Promise<CreateIssueDto> {
+  async buildIssue(userId: string): Promise<CreateIssueDto> {
     const coordinates = await Geolocation.getCurrentPosition({
       enableHighAccuracy: true,
     });
@@ -231,7 +243,7 @@ export class ReportModalComponent {
       longitude: coordinates.coords.longitude,
       comment: this.comment,
       category: this.selectedCategory!.id,
-      user: this.authService.user()!.id,
+      user: userId,
     };
 
     return issue;
@@ -271,22 +283,5 @@ export class ReportModalComponent {
 
   changeCurrentSegment(event: CustomEvent<SegmentChangeEventDetail>): void {
     this.currentSegment = event.detail.value as string;
-  }
-
-  private handleError(error: any): Observable<never> {
-    return from(
-      this.toastController
-        .create({
-          message:
-            'Ocurrió un error al enviar tu reporte. Pero se guardo en tu dispositivo.',
-          duration: 4000,
-          position: 'bottom',
-          animated: true,
-          positionAnchor: 'report-modal-footer',
-        })
-        .then((toast) => {
-          toast.present();
-        })
-    ).pipe(switchMap(() => throwError(() => error)));
   }
 }

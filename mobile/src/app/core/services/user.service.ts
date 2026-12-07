@@ -148,6 +148,7 @@ export class UserService {
         });
 
         localStorage.setItem('user', JSON.stringify(response.user));
+        this.authService.cachedProfile.set(response.user);
       })
     );
   }

@@ -12,6 +12,7 @@ import { EllipsisIcon, LucideAngularModule } from 'lucide-angular';
 import { v4 as uuidv4 } from 'uuid';
 import { Issue } from '@shared/models/issue.model';
 import { OverlayEventDetail } from '@ionic/core';
+import { AuthService } from '@core/services/auth.service';
 import { IssueService } from '@core/services/issue.service';
 import { UiService } from '@core/services/ui.service';
 import { catchError, switchMap, throwError } from 'rxjs';
@@ -34,6 +35,7 @@ import { DEFAULT_STATUS } from '@shared/constants/system.constant';
 })
 export class OfflineIssueDetailComponent {
   issue = input.required<Issue>();
+  authService = inject(AuthService);
   offlineService = inject(OfflineService);
   issueService = inject(IssueService);
   userService = inject(UserService);
@@ -89,6 +91,15 @@ export class OfflineIssueDetailComponent {
     if (!this.uiService.hasConnection()) {
       await this.uiService.showToast(
         'Necesitas una conexión a internet para realizar esta acción.'
+      );
+      return;
+    }
+
+    const session = await this.authService.restoreSession();
+
+    if (!session || session.user.id !== issue.userId) {
+      await this.uiService.showToast(
+        'Inicia sesión con la cuenta que guardó este reporte.'
       );
       return;
     }

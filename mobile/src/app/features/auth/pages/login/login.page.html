@@ -1,7 +1,7 @@
 <ion-content [fullscreen]="true">
   <div
     class="auth-background"
-    style="background-image: url(&quot;assets/img/auth-background.jpg&quot;)"
+    style="background-image: url('assets/img/auth-background.jpg')"
   >
     <div class="flex h-screen items-center justify-center">
       <div class="mx-4 rounded-2xl md-surface-container p-8 shadow">
@@ -14,6 +14,14 @@
         <p class="mb-4 md-on-surface-variant text-center text-sm font-medium">
           Para iniciar sesión introduce tu correo electrónico y contraseña
         </p>
+        @if (uiService.hasConnection() === false) {
+        <p
+          class="mb-4 md-on-surface-variant text-center text-sm font-medium"
+          role="status"
+        >
+          Sin conexión. Necesitas internet para iniciar sesión.
+        </p>
+        }
         <form [formGroup]="loginForm" (ngSubmit)="login()">
           <div class="mb-5">
             <ion-input
@@ -44,7 +52,7 @@
               'md-primary md-on-primary': loginForm.valid,
               'md-tertiary md-on-tertiary': !loginForm.valid
             }"
-            [disabled]="!loginForm.valid"
+            [disabled]="!loginForm.valid || !uiService.hasConnection()"
           >
             @if (loginForm.valid) {
             <ion-ripple-effect></ion-ripple-effect>

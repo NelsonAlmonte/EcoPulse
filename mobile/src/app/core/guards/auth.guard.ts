@@ -1,16 +1,22 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 import { AuthService } from '@core/services/auth.service';
+import { UiService } from '@core/services/ui.service';
 
-export const authGuard: CanActivateFn = async (route, state) => {
+export const authGuard: CanActivateFn = async (_route, state) => {
   const router = inject(Router);
   const authService = inject(AuthService);
-  const { data } = await authService.supabase.auth.getSession();
+  const uiService = inject(UiService);
+  await uiService.initialNetworkStatus;
 
-  if (!data.session) {
-    router.navigate(['/login']);
-    return false;
+  if (uiService.hasConnection()) {
+    if (await authService.restoreSession()) return true;
+    if (uiService.hasConnection()) return router.parseUrl('/login');
   }
 
-  return true;
+  if (!authService.cachedProfile()) return router.parseUrl('/login');
+  const path = state.url.split(/[?#]/)[0];
+  if (['/tabs/report', '/offline-issues', '/tabs/profile'].includes(path))
+    return true;
+  return router.parseUrl('/tabs/report');
 };

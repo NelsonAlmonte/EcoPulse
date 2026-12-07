@@ -1,4 +1,5 @@
 import { inject, Injectable, signal } from '@angular/core';
+import { Network } from '@capacitor/network';
 import { LoadingController, ToastController } from '@ionic/angular/standalone';
 
 @Injectable({
@@ -8,6 +9,12 @@ export class UiService {
   toastController = inject(ToastController);
   loadingController = inject(LoadingController);
   hasConnection = signal<boolean | null>(null);
+  readonly initialNetworkStatus = Network.getStatus()
+    .then(status => status.connected)
+    .catch(() => navigator.onLine)
+    .then(connected => {
+      if (this.hasConnection() === null) this.hasConnection.set(connected);
+    });
   loading?: HTMLIonLoadingElement;
 
   async showLoading(
