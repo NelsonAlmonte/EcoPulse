@@ -2,7 +2,7 @@ import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { Camera, CameraDirection } from '@capacitor/camera';
+import { Camera, CameraDirection, CameraErrorCode } from '@capacitor/camera';
 import {
   IonContent,
   IonHeader,
@@ -108,8 +108,18 @@ export class ReportPage {
 
       this.openReportModal(dataUrl);
     } catch (error) {
+      if (
+        (typeof error === 'object' &&
+          error !== null &&
+          'code' in error &&
+          error.code === CameraErrorCode.TakePhotoCancelled) ||
+        (error instanceof Error && error.message === 'User cancelled photos app')
+      ) {
+        return;
+      }
+
       await this.uiService.showToast(
-        'Ocurrio un error al abrir la cámara. Intentalo de nuevo.',
+        'Ocurrió un error al abrir la cámara. Inténtalo de nuevo.',
         'take-picture-button'
       );
     }
