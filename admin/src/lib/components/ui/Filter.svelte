@@ -98,6 +98,8 @@
 	}
 
 	async function getCategories() {
+		if (!session) return [];
+
 		const apiUrl = new URL('category', PUBLIC_API_URL);
 		const response = await fetch(apiUrl, {
 			headers: {

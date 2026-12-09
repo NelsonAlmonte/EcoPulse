@@ -24,6 +24,8 @@ class CategoryList {
 	}
 
 	async refresh(currentPage: string, amount?: string) {
+		if (!this.session) return;
+
 		const apiUrl = new SvelteURL('category/list', PUBLIC_API_URL);
 
 		apiUrl.searchParams.set('page', currentPage);

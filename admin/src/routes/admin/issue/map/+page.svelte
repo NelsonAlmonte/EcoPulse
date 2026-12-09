@@ -27,7 +27,7 @@
 	};
 
 	$effect(() => {
-		issueList.list = data.issues;
+		if (data.issues) issueList.list = data.issues;
 	});
 
 	Object.assign(pageHeaderState, pageHeaderProps);
@@ -35,10 +35,18 @@
 
 <div class="grid grid-cols-1 gap-8 lg:h-[calc(100vh-300px)] lg:grid-cols-2">
 	<div class="order-1 lg:order-2">
-		<ExploreMap lat={data.mapParams.lat} lng={data.mapParams.lng} zoom={data.mapParams.zoom} />
+		<ExploreMap
+			bounds={data.bounds}
+			issues={data.issues?.data ?? []}
+			lat={data.mapParams.lat}
+			lng={data.mapParams.lng}
+			zoom={data.mapParams.zoom}
+		/>
 	</div>
 	<div class="no-scrollbar order-2 overflow-y-scroll pb-10 lg:order-1">
-		<IssueList />
+		{#if data.issues}
+			<IssueList />
+		{/if}
 	</div>
 </div>
 

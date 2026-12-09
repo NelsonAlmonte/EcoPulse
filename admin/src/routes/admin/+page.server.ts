@@ -25,18 +25,26 @@ export const load: PageServerLoad = async ({ fetch, url }) => {
 		return value;
 	});
 
-	const [issuesCount, pendingIssuesCount, resolvedIssuesCount, activeUsersCount] =
-		await Promise.all(apiUrls.insights.map((url) => fetch(url)));
-	const [categoryStatistic, dateStatistic] = await Promise.all(
-		apiUrls.statistics.map((url) => fetch(url))
+	const [
+		issuesCount,
+		pendingIssuesCount,
+		resolvedIssuesCount,
+		activeUsersCount,
+		categoryStatistic,
+		dateStatistic
+	] = await Promise.all(
+		[...apiUrls.insights, ...apiUrls.statistics].map(async (url) => {
+			const response = await fetch(url);
+			return response.json();
+		})
 	);
 
 	return {
-		issuesCount: await issuesCount.json(),
-		pendingIssuesCount: await pendingIssuesCount.json(),
-		resolvedIssuesCount: await resolvedIssuesCount.json(),
-		activeUsersCount: await activeUsersCount.json(),
-		categoryStatistic: await categoryStatistic.json(),
-		dateStatistic: await dateStatistic.json()
+		issuesCount,
+		pendingIssuesCount,
+		resolvedIssuesCount,
+		activeUsersCount,
+		categoryStatistic,
+		dateStatistic
 	};
 };

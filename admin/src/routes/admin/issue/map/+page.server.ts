@@ -13,10 +13,6 @@ export const load: PageServerLoad = async ({ fetch, url }) => {
 
 	apiUrl.searchParams.set('page', pagination.page);
 	apiUrl.searchParams.set('amount', pagination.amount);
-	apiUrl.searchParams.set('north', url.searchParams.get('north') ?? '0');
-	apiUrl.searchParams.set('south', url.searchParams.get('south') ?? '0');
-	apiUrl.searchParams.set('east', url.searchParams.get('east') ?? '0');
-	apiUrl.searchParams.set('west', url.searchParams.get('west') ?? '0');
 	apiUrl.searchParams.set('status', url.searchParams.get('status') ?? '');
 	apiUrl.searchParams.set('start_date', url.searchParams.get('start_date') ?? '');
 	apiUrl.searchParams.set('end_date', url.searchParams.get('end_date') ?? '');
@@ -34,8 +30,33 @@ export const load: PageServerLoad = async ({ fetch, url }) => {
 	apiUrl.searchParams.set('lng', mapParams.lng);
 	apiUrl.searchParams.set('zoom', mapParams.zoom);
 
+	const coordinate = (name: string) => {
+		const value = url.searchParams.get(name)?.trim();
+		return value ? Number(value) : NaN;
+	};
+	const bounds = {
+		north: coordinate('north'),
+		south: coordinate('south'),
+		east: coordinate('east'),
+		west: coordinate('west')
+	};
+	const { north, south, east, west } = bounds;
+	if (!(
+		north > south &&
+		north <= 90 &&
+		south >= -90 &&
+		Math.abs(east) <= 180 &&
+		Math.abs(west) <= 180 &&
+		east !== west
+	)) {
+		return { issues: null, bounds: null, mapParams };
+	}
+
+	for (const [key, value] of Object.entries(bounds)) {
+		apiUrl.searchParams.set(key, String(value));
+	}
 	const response = await fetch(apiUrl);
 	const issues = await parseResponse<List<Issue[]>>(response);
 
-	return { issues, pagination, mapParams };
+	return { issues, bounds, mapParams };
 };

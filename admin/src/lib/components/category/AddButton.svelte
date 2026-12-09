@@ -12,6 +12,8 @@
 	let session = $derived(page.data.session);
 
 	async function saveCategory(name: string, icon: string) {
+		if (!session) return;
+
 		isLoading = true;
 
 		const apiUrl = new URL(`category`, PUBLIC_API_URL);

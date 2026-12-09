@@ -1,100 +1,132 @@
 <script lang="ts">
-	import { mount, onMount } from 'svelte';
-	import { issueList } from '$lib/store/issue.svelte';
-	import { afterNavigate, goto } from '$app/navigation';
+	import { mount, onMount, unmount } from 'svelte';
+	import { goto } from '$app/navigation';
+	import type { Issue } from '$lib/models/issue.model';
 	import Marker from '$lib/components/issue/Marker.svelte';
 	import { DOMINICAN_REPUBLIC_COORDINATES } from '$lib/constants/system.constant';
-	import { getBounds } from '$lib/utils/map';
 	import { mapService } from '$lib/services/map.service';
 
-	let { lat, lng, zoom }: { lat: string; lng: string; zoom: string } = $props();
+	type Bounds = google.maps.LatLngBoundsLiteral;
+	let {
+		lat,
+		lng,
+		zoom,
+		bounds,
+		issues
+	}: {
+		lat: string;
+		lng: string;
+		zoom: string;
+		bounds: Bounds | null;
+		issues: Issue[];
+	} = $props();
 	let mapElement: HTMLDivElement;
-	let map: google.maps.Map;
-	let markers: google.maps.marker.AdvancedMarkerElement[] = [];
-	let isMapLoaded = $state(false);
+	let map = $state.raw<google.maps.Map>();
+	let markerLibrary = $state.raw<google.maps.MarkerLibrary>();
+	let lastViewport = '';
+	let requestedArea = '';
+	let restoringBounds = false;
+	let mapError = $state(false);
 
-	onMount(async () => {
-		await initMap();
-	});
+	function areaKey(bounds: Bounds) {
+		return [bounds.north, bounds.south, bounds.east, bounds.west]
+			.map((n) => n.toFixed(6))
+			.join(',');
+	}
 
-	afterNavigate(async () => {
-		removeMarkers();
+	onMount(() => {
+		let disposed = false;
+		let listener: google.maps.MapsEventListener | undefined;
+		
+		async function initMap() {
+			const instance = await mapService.createMap(mapElement, {
+				mapId: 'issues-map',
+				center: {
+					lat: lat !== '' ? Number(lat) : DOMINICAN_REPUBLIC_COORDINATES.lat,
+					lng: lng !== '' ? Number(lng) : DOMINICAN_REPUBLIC_COORDINATES.lng
+				},
+				zoom: zoom !== '' ? Number(zoom) : 8,
+				streetViewControl: false
+			});
+			
+			if (disposed) return;
+			
+			map = instance;
+			
+			listener = instance.addListener('idle', () => {
+				const viewport = instance.getBounds()?.toJSON();
+				
+				if (!viewport) return;
+				
+				const key = areaKey(viewport);
+				
+				if (restoringBounds) {
+					restoringBounds = false;
+					lastViewport = key;
+					return;
+				}
 
-		if (isMapLoaded) await addMarkers();
-	});
+				if (key === lastViewport) return;
+				
+				lastViewport = key;
+				requestedArea = key;
+				
+				const url = new URL(window.location.href);
+				
+				for (const [name, value] of Object.entries(viewport)) {
+					url.searchParams.set(name, String(value));
+				}
+				
+				url.searchParams.set('page', '1');
+				
+				void goto(url, { noScroll: true, replaceState: !bounds });
+			});
+			const library = (await mapService.loadLibrary('marker')) as google.maps.MarkerLibrary;
+			if (!disposed) markerLibrary = library;
+		}
 
-	async function initMap(): Promise<void> {
-		const options = {
-			mapId: 'issues-map',
-			center: {
-				lat: lat !== '' ? Number(lat) : DOMINICAN_REPUBLIC_COORDINATES.lat,
-				lng: lng !== '' ? Number(lng) : DOMINICAN_REPUBLIC_COORDINATES.lng
-			},
-			zoom: zoom !== '' ? Number(zoom) : 8,
-			streetViewControl: false
-		} as google.maps.MapOptions;
-
-		map = await mapService.createMap(mapElement, options);
-
-		map.addListener('idle', () => {
-			getIssues();
+		void initMap().catch(() => {
+			if (!disposed) mapError = true;
 		});
 
-		isMapLoaded = true;
-	}
+		return () => {
+			disposed = true;
+			listener?.remove();
+		};
+	});
 
-	function getIssues(): void {
-		const bounds = getBounds(map);
+	$effect(() => {
+		if (!map || !bounds || areaKey(bounds) === requestedArea) return;
 
-		if (!bounds) return;
+		requestedArea = areaKey(bounds);
+		restoringBounds = true;
+		map.fitBounds(bounds, 0);
+	});
 
-		const { north, south, east, west } = bounds;
-		const newUrl = new URL(window.location.href);
-
-		newUrl.searchParams.set('north', north.toString());
-		newUrl.searchParams.set('south', south.toString());
-		newUrl.searchParams.set('east', east.toString());
-		newUrl.searchParams.set('west', west.toString());
-		newUrl.searchParams.set('page', '1');
-		newUrl.searchParams.set('amount', '6');
-
-		goto(newUrl, { noScroll: true });
-	}
-
-	async function addMarkers(): Promise<void> {
-		const { AdvancedMarkerElement } = (await mapService.loadLibrary(
-			'marker'
-		)) as google.maps.MarkerLibrary;
-
-		for (const issue of issueList.list.data) {
+	$effect(() => {
+		if (!map || !markerLibrary) return;
+		const { AdvancedMarkerElement } = markerLibrary;
+		const markers = issues.map((issue) => {
 			const container = document.createElement('div');
-
-			mount(Marker, {
-				target: container,
-				props: {
-					issue: issue
-				}
-			});
-
+			const component = mount(Marker, { target: container, props: { issue } });
 			const marker = new AdvancedMarkerElement({
 				map,
-				position: {
-					lat: issue.latitude,
-					lng: issue.longitude
-				},
+				position: { lat: issue.latitude, lng: issue.longitude },
 				content: container
 			});
-
-			markers.push(marker);
-		}
-	}
-
-	function removeMarkers(): void {
-		for (const marker of markers) {
-			marker.map = null;
-		}
-		markers = [];
-	}
+			
+			return { marker, component };
+		});
+		return () => {
+			for (const { marker, component } of markers) {
+				marker.map = null;
+				void unmount(component);
+			}
+		};
+	});
 </script>
 
+{#if mapError}
+	<p role="alert">No se pudo cargar el mapa. Recarga la página para volver a intentarlo.</p>
+{/if}
 <div bind:this={mapElement} class="h-140 w-full rounded-xl lg:h-full"></div>

@@ -2,14 +2,16 @@ import { redirect } from '@sveltejs/kit';
 import type { Handle, HandleFetch } from '@sveltejs/kit';
 import type { User } from '$lib/models/user.model';
 import { createServerClient } from '@supabase/ssr';
-import { sequence } from '@sveltejs/kit/hooks';
 import {
 	PUBLIC_SUPABASE_URL,
 	PUBLIC_SUPABASE_PUBLISHABLE_KEY,
 	PUBLIC_API_URL
 } from '$env/static/public';
 
-const supabase: Handle = async ({ event, resolve }) => {
+const apiBase = new URL('.', PUBLIC_API_URL);
+const authRoutes = ['/auth/login', '/auth/logout', '/auth/reset-password', '/auth/update-password'];
+
+export const handle: Handle = async ({ event, resolve }) => {
 	/**
 	 * Creates a Supabase client specific to this server request.
 	 *
@@ -31,30 +33,33 @@ const supabase: Handle = async ({ event, resolve }) => {
 		}
 	});
 
-	/**
-	 * Unlike `supabase.auth.getSession()`, which returns the session _without_
-	 * validating the JWT, this function also calls `getUser()` to validate the
-	 * JWT before returning the session.
-	 */
-	event.locals.safeGetSession = async () => {
-		const {
-			data: { session }
-		} = await event.locals.supabase.auth.getSession();
-		if (!session) {
-			return { session: null, user: null };
-		}
+	const { locals } = event;
+	const {
+		data: { session }
+	} = await locals.supabase.auth.getSession();
+	const user = session
+		? (await locals.supabase.auth.getUser(session.access_token)).data.user
+		: null;
+	locals.session = session && user ? { ...session, user } : null;
+	locals.user = user;
+	locals.loggedUser = null;
 
-		const {
-			data: { user },
-			error
-		} = await event.locals.supabase.auth.getUser();
-		if (error) {
-			// JWT validation has failed
-			return { session: null, user: null };
-		}
+	const path = event.url.pathname;
+	if (path === '/') {
+		redirect(303, locals.session ? '/admin' : '/auth/login');
+	}
 
-		return { session, user };
-	};
+	if (!authRoutes.includes(path)) {
+		if (!user) redirect(303, '/auth/login');
+
+		const response = await event.fetch(new URL(`user/${user.id}`, PUBLIC_API_URL));
+		if (!response.ok) redirect(303, '/auth/login');
+
+		const profile: User = await response.json();
+		if (!profile.isActive || profile.role !== 'ADMIN') redirect(303, '/auth/login');
+
+		locals.loggedUser = profile;
+	}
 
 	return resolve(event, {
 		filterSerializedResponseHeaders(name) {
@@ -67,68 +72,12 @@ const supabase: Handle = async ({ event, resolve }) => {
 	});
 };
 
-const authGuard: Handle = async ({ event, resolve }) => {
-	const { session, user } = await event.locals.safeGetSession();
-	const publicRoutes = ['/auth/login', '/auth/reset-password', '/auth/update-password'];
-	const currentPath = event.url.pathname;
-
-	event.locals.session = session;
-	event.locals.user = user;
-
-	if (publicRoutes.includes(currentPath)) {
-		return resolve(event);
-	}
-
-	if (currentPath === '/') {
-		if (session) {
-			throw redirect(303, '/admin');
-		} else {
-			throw redirect(303, '/auth/login');
-		}
-	}
-
-	if (!session && currentPath.startsWith('/admin')) {
-		throw redirect(303, '/auth/login');
-	}
-
-	if (session && currentPath === '/auth/login') {
-		throw redirect(303, '/admin');
-	}
-
-	const res = await event.fetch(new URL(`user/${user.id}`, PUBLIC_API_URL), {
-		headers: {
-			Authorization: `Bearer ${session.access_token}`
-		}
-	});
-
-	if (!res.ok) {
-		console.error('Error al obtener usuario:', res.status);
-		throw redirect(303, '/auth/login');
-	}
-
-	const userToBeVerified = (await res.json()) as User;
-
-	if (!userToBeVerified.isActive) {
-		console.log('Usuario no activo');
-		throw redirect(303, '/auth/login');
-	}
-
-	if (userToBeVerified.role !== 'ADMIN') {
-		console.log('Usuario no autorizado');
-		throw redirect(303, '/auth/login');
-	}
-
-	return resolve(event);
-};
-
 export const handleFetch: HandleFetch = async ({ event, request, fetch }) => {
-	const { session } = await event.locals.safeGetSession();
-
-	if (session?.access_token) {
-		request.headers.set('Authorization', `Bearer ${session.access_token}`);
+	const url = new URL(request.url);
+	const token = event.locals.session?.access_token;
+	if (token && url.origin === apiBase.origin && url.pathname.startsWith(apiBase.pathname)) {
+		request.headers.set('Authorization', `Bearer ${token}`);
 	}
 
 	return fetch(request);
 };
-
-export const handle: Handle = sequence(supabase, authGuard);

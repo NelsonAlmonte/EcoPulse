@@ -19,6 +19,8 @@
 	let session = $derived(page.data.session);
 
 	async function changeStatus() {
+		if (!session) return;
+
 		isLoading = true;
 
 		const apiUrl = new URL(`${endpoint}/${id}`, PUBLIC_API_URL);

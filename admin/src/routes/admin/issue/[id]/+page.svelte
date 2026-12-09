@@ -63,7 +63,7 @@
 				<Status status={data.issue.status.toLocaleLowerCase()} />
 				<span class="text-gray-700">
 					reportado {relativeTime(data.issue.createdAt)} por
-					<a href="/admin/user/{data.issue.userId}?defined_date=90d" class="font-medium text-gray-900 hover:underline" rel="external">
+					<a href={resolve('/admin/user/[id]', { id: data.issue.userId }) + '?defined_date=90d'} class="font-medium text-gray-900 hover:underline">
 						{data.issue.user.name}
 						{data.issue.user.last}
 					</a>

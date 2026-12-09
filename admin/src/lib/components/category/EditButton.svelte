@@ -12,6 +12,8 @@
 	let session = $derived(page.data.session);
 
 	async function updateCategory(updatedName: string, updatedIcon: string) {
+		if (!session) return;
+
 		isLoading = true;
 
 		const apiUrl = new URL(`category/${id}`, PUBLIC_API_URL);
